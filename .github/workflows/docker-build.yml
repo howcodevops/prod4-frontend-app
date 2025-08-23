@@ -33,10 +33,11 @@ jobs:
           VERSION="1.$(git rev-list --count origin/main)"
           echo "VERSION=$VERSION" >> $GITHUB_ENV
 
-      # 5️⃣ Build Docker image
-      - name: Build Docker image
-        run: docker build --build-arg MONGODB_URI=${{ secrets.MONGODB_URI }} -t howco/demo:client-demo-${{ env.VERSION }} .
-
-      # 6️⃣ Push Docker image
-      - name: Push Docker image
-        run: docker push howco/demo:client-demo-${{ env.VERSION }}
+      # 5️⃣ Build & push Docker image
+      - name: Build & Push Docker image
+        run: |
+          docker buildx build \
+            --build-arg MONGODB_URI=${{ secrets.MONGODB_URI }} \
+            -t howco/demo:client-demo-${{ env.VERSION }} \
+            --push \
+            .
