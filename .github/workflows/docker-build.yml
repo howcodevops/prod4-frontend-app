@@ -39,8 +39,9 @@ jobs:
       # 6️⃣ Build & Push multi-platform image
       - name: Build and Push Docker image
         run: |
-          docker buildx build --platform linux/amd64,linux/arm64 \
-            --build-arg MONGODB_URI=${{ secrets.MONGODB_URI }} \
-            -t howco/demo:client-demo-${{ env.VERSION }} \
-            -t howco/demo:client-demo-latest \
-            --push .
+          docker buildx build \
+          --platform linux/amd64,linux/arm64 \
+          --build-arg MONGODB_URI=${{ secrets.MONGODB_URI }} \
+          -t howco/demo:client-demo-${{ env.VERSION }} \
+          -t howco/demo:client-demo-latest \
+          --push .
