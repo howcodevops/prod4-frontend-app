@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
+        with:
+          fetch-depth: 0   # ✅ Ensure full history for commit count
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -28,7 +30,7 @@ jobs:
       - name: Calculate image version
         id: vars
         run: |
-          VERSION="1.$(git rev-list --count origin/main)"
+          VERSION="1.$(git rev-list --count HEAD)"   # ✅ Use HEAD instead of origin/main
           echo "VERSION=$VERSION" >> $GITHUB_ENV
 
       - name: Build and push Docker image
