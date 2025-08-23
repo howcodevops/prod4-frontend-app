@@ -14,29 +14,24 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      # 2️⃣ Set up Docker Buildx
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      # 3️⃣ Log in to Docker Hub
+      # 2️⃣ Log in to Docker Hub
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      # 4️⃣ Calculate new version tag
+      # 3️⃣ Calculate new version tag
       - name: Set image tag
         id: vars
         run: |
           VERSION="1.$(git rev-list --count origin/main)"
           echo "VERSION=$VERSION" >> $GITHUB_ENV
 
-      # 5️⃣ Build & Push Docker image
-      - name: Build & Push Docker image
-        run: |
-          docker buildx build \
-            --build-arg MONGODB_URI=${{ secrets.MONGODB_URI }} \
-            -t howco/demo:client-demo-${{ env.VERSION }} \
-            --push \
-            .
+      # 4️⃣ Build Docker image
+      - name: Build Docker image
+        run: docker build --build-arg MONGODB_URI=${{ secrets.MONGODB_URI }} -t howco/demo:client-demo-${{ env.VERSION }} .
+
+      # 5️⃣ Push Docker image
+      - name: Push Docker image
+        run: docker push howco/demo:client-demo-${{ env.VERSION }}
