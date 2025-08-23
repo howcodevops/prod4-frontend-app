@@ -38,9 +38,8 @@ jobs:
         with:
           context: .
           push: true
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64
           build-args: |
             MONGODB_URI=${{ secrets.MONGODB_URI }}
           tags: |
             howco/demo:client-demo-${{ env.VERSION }}
-            howco/demo:client-demo-latest

@@ -27,7 +27,7 @@ export default function Home() {
 
   return (
     <div>
-      <h1>MongoDB Items New Reraly version : 1.2 </h1>
+      <h1>MongoDB Items New Reraly version : 1.24 </h1>
       <ul>
         {items.map((item) => (
           <li key={item._id}>
