@@ -1,5 +1,6 @@
 [[rules]]
-description = "Ignore .env"
+id = "ignore-env"
+description = "Ignore .env file"
 regex = '''^.*$'''
 files = ["\\.env$"]
 allowlist = {paths = ["\\.env$"]}
