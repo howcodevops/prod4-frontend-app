@@ -32,6 +32,11 @@ jobs:
         run: |
           VERSION="1.$(git rev-list --count HEAD)"   # ✅ Use HEAD instead of origin/main
           echo "VERSION=$VERSION" >> $GITHUB_ENV
+          
+      - name: Install Hadolint
+        run: |
+          curl -sSfL https://github.com/hadolint/hadolint/releases/latest/download/hadolint-Linux-x86_64 -o /usr/local/bin/hadolint
+          chmod +x /usr/local/bin/hadolint
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
