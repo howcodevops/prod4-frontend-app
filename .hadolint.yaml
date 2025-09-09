@@ -1,0 +1,3 @@
+ignored:
+  - DL3008   # Ignore pinning node version (optional)
+  - DL3018   # Ignore missing apt-get clean (Alpine doesn't use apt)
