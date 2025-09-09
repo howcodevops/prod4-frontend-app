@@ -1,0 +1,5 @@
+[[rules]]
+description = "Ignore .env"
+regex = '''^.*$'''
+files = ["\\.env$"]
+allowlist = true

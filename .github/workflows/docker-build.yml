@@ -41,6 +41,12 @@ jobs:
       - name: Lint Dockerfile
         run: |
           hadolint Dockerfile
+
+      - name: Run Gitleaks
+        uses: zricethezav/gitleaks-action@v2
+        with:
+          args: detect
+          config-path: .gitleaks.toml
           
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
