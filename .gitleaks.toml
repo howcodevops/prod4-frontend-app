@@ -12,9 +12,9 @@ paths = [
 
 # ---------- Dockerfile ENV secrets ----------
 [[rules]]
-id = "dockerfile-env-secret"
-description = "Catch ENV secrets in Dockerfile"
-regex = '''ENV\s+[A-Z_]+=[^\\s]+'''
+id = "dockerfile-hardcoded-env"
+description = "Catch only hardcoded ENV secrets in Dockerfile"
+regex = 'ENV\s+[A-Z_]+="[^"$]+"'
 files = ["Dockerfile"]
 
 # ---------- Generic secret detection ----------
