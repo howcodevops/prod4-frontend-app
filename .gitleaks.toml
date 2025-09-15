@@ -1,9 +1,6 @@
-# ---------- Allowlist ----------
-[allowlist]
-description = "Ignore certain files"
-paths = [
-  "\\.env$",          # ignore all .env files
-  "public/.*\\.svg$", # ignore all SVG files in public/
-]
-
-
+[[rules]]
+id = "ignore-env"
+description = "Ignore .env file"
+regex = '''^.*$'''
+files = ["\\.env$"]
+allowlist = {paths = ["\\.env$"]}
