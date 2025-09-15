@@ -3,14 +3,14 @@
 description = "Ignore certain files"
 paths = [
   "\\.env$",          # ignore all .env files
-  "public/.*\\.svg$"  # ignore all SVG files in public/
+  "public/.*\\.svg$", # ignore all SVG files in public/
 ]
 
 # ---------- Dockerfile ENV secrets ----------
 [[rules]]
 id = "dockerfile-env-secret"
 description = "Catch ENV secrets in Dockerfile"
-regex = "ENV\\s+[A-Z_]+=[^\\s]+"
+regex = '''ENV\s+[A-Z_]+=[^\\s]+'''
 files = ["Dockerfile"]
 
 # ---------- Generic secret detection ----------
@@ -21,5 +21,93 @@ regex = "(?i)apikey|api_key|secret|password|token"
 files = [".*"]
 entropy = 3.0  # lower for testing short secrets
 
-# ---------- Optional: add more rules if needed ----------
-# You can add more [[rules]] for other patterns (AWS keys, JWTs, etc.)
+# ---------- AWS Access Keys ----------
+[[rules]]
+id = "aws-access-key"
+description = "Detect AWS Access Keys"
+regex = "(?i)AKIA[0-9A-Z]{16}"
+files = [".*"]
+
+# ---------- AWS Secret Keys ----------
+[[rules]]
+id = "aws-secret-key"
+description = "Detect AWS Secret Keys"
+regex = "(?i)[A-Za-z0-9/+=]{40}"
+files = [".*"]
+
+# ---------- GCP Service Account Keys ----------
+[[rules]]
+id = "gcp-service-account-key"
+description = "Detect GCP Service Account Keys"
+regex = "(?i)\"private_key_id\": \"[^\"]+\""
+files = [".*"]
+
+# ---------- Azure Service Principal Keys ----------
+[[rules]]
+id = "azure-service-principal-key"
+description = "Detect Azure Service Principal Keys"
+regex = "(?i)\"clientSecret\": \"[^\"]+\""
+files = [".*"]
+
+# ---------- GitHub Personal Access Tokens ----------
+[[rules]]
+id = "github-pat"
+description = "Detect GitHub Personal Access Tokens"
+regex = "(?i)ghp_[A-Za-z0-9]{36}"
+files = [".*"]
+
+# ---------- GitLab Personal Access Tokens ----------
+[[rules]]
+id = "gitlab-pat"
+description = "Detect GitLab Personal Access Tokens"
+regex = "(?i)glpat-[A-Za-z0-9]{20}"
+files = [".*"]
+
+# ---------- Slack API Tokens ----------
+[[rules]]
+id = "slack-api-token"
+description = "Detect Slack API Tokens"
+regex = "(?i)xox[baprs]-([0-9a-zA-Z]{10,48})"
+files = [".*"]
+
+# ---------- Discord Webhooks ----------
+[[rules]]
+id = "discord-webhook"
+description = "Detect Discord Webhooks"
+regex = "(?i)https://discord.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+"
+files = [".*"]
+
+# ---------- SSH Private Keys ----------
+[[rules]]
+id = "ssh-private-key"
+description = "Detect SSH Private Keys"
+regex = "(?i)-----BEGIN (RSA|DSA|EC|OPENSSH) PRIVATE KEY-----"
+files = [".*"]
+
+# ---------- Private PEM Keys ----------
+[[rules]]
+id = "pem-private-key"
+description = "Detect Private PEM Keys"
+regex = "(?i)-----BEGIN PRIVATE KEY-----"
+files = [".*"]
+
+# ---------- Private Key Files ----------
+[[rules]]
+id = "private-key-file"
+description = "Detect Private Key Files"
+regex = "(?i)(id_rsa|id_dsa|id_ecdsa|id_ed25519|id_x25519)"
+files = [".*"]
+
+# ---------- JWT Tokens ----------
+[[rules]]
+id = "jwt-token"
+description = "Detect JWT Tokens"
+regex = "(?i)[A-Za-z0-9-_]+\\.[A-Za-z0-9-_]+\\.[A-Za-z0-9-_]+"
+files = [".*"]
+
+# ---------- OpenSSL Private Keys ----------
+[[rules]]
+id = "openssl-private-key"
+description = "Detect OpenSSL Private Keys"
+regex = "(?i)-----BEGIN ENCRYPTED PRIVATE KEY-----"
+files = [".*"]
