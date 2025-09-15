@@ -48,7 +48,7 @@ jobs:
             | tar -xz -C /tmp
           /tmp/gitleaks detect \
             --config=.gitleaks.toml \
-            --redact=false \                # <-- show actual values
+            --redact=0 \                # <-- show actual values
             --exit-code=1 \
             --report-format=json \
             --report-path=gitleaks-report.json
