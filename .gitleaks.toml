@@ -1,23 +1,17 @@
-# ---------- Ignore .env files ----------
-[[rules]]
-id = "ignore-env"
-description = "Ignore .env file"
-regex = ".*"
-files = [".*\\.env$"]
-allowlist = { paths = [".*\\.env$"] }
+# ---------- Allowlist ----------
+[allowlist]
+description = "Ignore certain files"
+paths = [
+  "\\.env$",          # ignore all .env files
+  "public/.*\\.svg$", # ignore all SVG files in public/
+  "Dockerfile"        # ignore Dockerfile ENV lines
+]
 
-# ---------- Ignore SVG files ----------
+# ---------- Optional Gitleaks rules for scanning other secrets ----------
+# Example: scanning API keys or passwords
 [[rules]]
-id = "ignore-svg"
-description = "Ignore SVG files in public folder"
-regex = ".*"
-files = [".*\\.svg$"]
-allowlist = { paths = [".*\\.svg$"] }
-
-# ---------- Ignore Dockerfile ENV placeholders ----------
-[[rules]]
-id = "ignore-docker-env"
-description = "Ignore ENV lines in Dockerfile for ARG variables"
-regex = "ENV\\s+[A-Z_]+=.*"
-files = ["Dockerfile"]
-allowlist = { paths = ["Dockerfile"] }
+id = "generic-secret"
+description = "Generic secret detection"
+regex = "(?i)apikey|api_key|secret|password"
+files = [".*"]
+entropy = 4.5
