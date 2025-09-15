@@ -1,6 +1,25 @@
+# ---------- Allowlist ----------
+[allowlist]
+description = "Ignore certain files"
+paths = [
+  "\\.env$",          # ignore all .env files
+  "public/.*\\.svg$"  # ignore all SVG files in public/
+]
+
+# ---------- Dockerfile ENV secrets ----------
 [[rules]]
-id = "ignore-env"
-description = "Ignore .env file"
-regex = '''^.*$'''
-files = ["\\.env$"]
-allowlist = {paths = ["\\.env$"]}
+id = "dockerfile-env-secret"
+description = "Catch ENV secrets in Dockerfile"
+regex = "ENV\\s+[A-Z_]+=[^\\s]+"
+files = ["Dockerfile"]
+
+# ---------- Generic secret detection ----------
+[[rules]]
+id = "generic-secret"
+description = "Detect common secret keywords"
+regex = "(?i)apikey|api_key|secret|password|token"
+files = [".*"]
+entropy = 3.0  # lower for testing short secrets
+
+# ---------- Optional: add more rules if needed ----------
+# You can add more [[rules]] for other patterns (AWS keys, JWTs, etc.)
