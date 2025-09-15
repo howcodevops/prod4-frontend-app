@@ -4,7 +4,6 @@ description = "Ignore certain files"
 paths = [
   "\\.env$",          # ignore all .env files
   "public/.*\\.svg$", # ignore all SVG files in public/
-  "Dockerfile"        # ignore Dockerfile ENV lines
 ]
 
 # ---------- Optional Gitleaks rules for scanning other secrets ----------
