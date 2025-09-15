@@ -25,6 +25,12 @@ regex = "(?i)apikey|api_key|secret|password|token"
 files = [".*"]
 entropy = 3.0  # lower for testing short secrets
 
+[[rules]]
+id = "generic-secret-literal"
+description = "Catch only hardcoded literal secrets"
+regex = '(?i)(apikey|api_key|secret|password|token|mongodb.*://)["\'][^"\']+["\']'
+files = [".*"]
+entropy = 3.5
 # ---------- AWS Access Keys ----------
 [[rules]]
 id = "aws-access-key"
