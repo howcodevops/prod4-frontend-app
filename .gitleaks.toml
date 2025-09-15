@@ -6,6 +6,7 @@ paths = [
   "public/.*\\.svg$", # ignore all SVG files in public/
   "package-lock\\.json$",  # ignore package-lock
   "\\.gitignore$",        # ignore gitignore
+  ".github/.*"
 ]
 
 # ---------- Dockerfile ENV secrets ----------
