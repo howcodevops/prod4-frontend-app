@@ -6,11 +6,4 @@ paths = [
   "public/.*\\.svg$", # ignore all SVG files in public/
 ]
 
-# ---------- Optional Gitleaks rules for scanning other secrets ----------
-# Example: scanning API keys or passwords
-[[rules]]
-id = "generic-secret"
-description = "Generic secret detection"
-regex = "(?i)apikey|api_key|secret|password"
-files = [".*"]
-entropy = 4.5
+
