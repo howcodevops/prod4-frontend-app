@@ -5,8 +5,6 @@ WORKDIR /app
 ARG MONGODB_URI
 ENV MONGODB_URI=$MONGODB_URI
 
-ENV API_KEY_TEST="super-secret-key-1234"
-
 COPY package*.json ./
 RUN npm ci
 
