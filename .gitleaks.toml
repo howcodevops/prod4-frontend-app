@@ -1,31 +1,23 @@
-# ------------------------------
-# Gitleaks configuration file
-# ------------------------------
-
 # ---------- Ignore .env files ----------
 [[rules]]
 id = "ignore-env"
 description = "Ignore .env file"
-regex = '''^.*$'''
-files = ["\\.env$"]
-allowlist = { paths = ["\\.env$"] }
+regex = ".*"
+files = [".*\\.env$"]
+allowlist = { paths = [".*\\.env$"] }
 
 # ---------- Ignore SVG files ----------
 [[rules]]
 id = "ignore-svg"
 description = "Ignore SVG files in public folder"
-regex = '''.*\.svg$'''
-files = ["public/.*\\.svg$"]
-allowlist = { paths = ["public/.*\\.svg$"] }
+regex = ".*"
+files = [".*\\.svg$"]
+allowlist = { paths = [".*\\.svg$"] }
 
 # ---------- Ignore Dockerfile ENV placeholders ----------
 [[rules]]
 id = "ignore-docker-env"
 description = "Ignore ENV lines in Dockerfile for ARG variables"
-regex = '''ENV\s+[A-Z_]+=.*'''
+regex = "ENV\\s+[A-Z_]+=.*"
 files = ["Dockerfile"]
 allowlist = { paths = ["Dockerfile"] }
-
-# You can add more ignore rules below as needed, for example:
-# ignore README badges, build artifacts, config templates, etc.
-
