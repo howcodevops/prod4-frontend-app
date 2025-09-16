@@ -22,6 +22,17 @@ export default function Home() {
       });
   }, []);
 
+  // --- Unsafe code for Semgrep test ---
+  const userInput = "<img src=x onerror=alert(1) />";
+  const container = document.getElementById("test");
+  if (container) {
+    container.innerHTML = userInput; \
+  }
+
+  // --- Another unsafe example ---
+  const dynamicCode = "console.log('This is unsafe eval')";
+  eval(dynamicCode);
+
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error}</p>;
 
@@ -35,6 +46,7 @@ export default function Home() {
           </li>
         ))}
       </ul>
+      <div id="test"></div>
     </div>
   );
 }
