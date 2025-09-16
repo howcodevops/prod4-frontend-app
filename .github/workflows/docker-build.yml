@@ -71,13 +71,30 @@ jobs:
           name: semgrep-report
           path: semgrep-report.json
 
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh
+          trivy --version
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
-          push: true
+          push: false
           platforms: linux/amd64
           build-args: |
             MONGODB_URI=${{ secrets.MONGODB_URI }}
           tags: |
             howco/demo:client-demo-${{ env.VERSION }}
+
+      - name: Scan Docker image with Trivy
+        run: |
+          IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
+          trivy image --exit-code 1 --severity HIGH,CRITICAL --format json --output trivy-report.json $IMAGE_TAG
+
+      - name: Upload Trivy Report
+        if: always()   # ✅ Upload even if vulnerabilities are found
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.json
