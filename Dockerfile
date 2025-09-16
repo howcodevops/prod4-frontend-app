@@ -1,5 +1,8 @@
 # ----------- 1. Builder Stage -----------
-FROM node:18-alpine AS builder
+FROM node:18.19-alpine AS builder
+
+RUN npm install -g npm@latest
+
 WORKDIR /app
 
 ARG MONGODB_URI
@@ -12,7 +15,10 @@ COPY . .
 RUN npm run build
 
 # ----------- 2. Runner Stage -----------
-FROM node:18-alpine AS runner
+FROM node:18.19-alpine AS runner
+
+RUN npm install -g npm@latest
+
 WORKDIR /app
 
 ARG MONGODB_URI
