@@ -1,7 +1,7 @@
 # ----------- 1. Builder Stage -----------
 FROM node:18.19-alpine AS builder
 
-RUN npm install -g npm@latest
+# RUN npm install -g npm@latest
 
 WORKDIR /app
 
@@ -17,7 +17,7 @@ RUN npm run build
 # ----------- 2. Runner Stage -----------
 FROM node:18.19-alpine AS runner
 
-RUN npm install -g npm@latest
+# RUN npm install -g npm@latest
 
 WORKDIR /app
 
