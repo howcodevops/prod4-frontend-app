@@ -26,7 +26,7 @@ jobs:
 
       - name: Upload CodeQL results
         if: always()   # ensures report uploads even if leaks are found
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: codeql-results
           path: codeql-results.sarif
@@ -63,7 +63,7 @@ jobs:
       
       - name: Upload Gitleaks Report
         if: always()   # ensures report uploads even if leaks are found
-        uses: actions/upload-artifact@v4
+        uses: actions/@v4
         with:
           name: gitleaks-report
           path: gitleaks-report.json
