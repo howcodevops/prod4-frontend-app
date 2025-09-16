@@ -52,6 +52,14 @@ jobs:
           name: gitleaks-report
           path: gitleaks-report.json
 
+      - name: Install Semgrep
+        run: |
+          pip install semgrep
+
+      - name: Run Semgrep (Full Scan)
+        run: |
+          semgrep --config=auto --strict --json --output semgrep-report.json --exit-code 1
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
