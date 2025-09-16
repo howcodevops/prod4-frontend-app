@@ -58,9 +58,7 @@ jobs:
 
       - name: Run Semgrep
         run: |
-          semgrep scan --config=p/javascript.lang.security.react,p/javascript.lang.security.xss,p/javascript.lang.security.nodejs,auto --strict \
-            --json --output semgrep-report.json \
-            --error --verbose || EXIT_CODE=$?
+          semgrep scan --config=p/javascript.lang.security.react,p/javascript.lang.security.xss,p/javascript.lang.security.nodejs,auto --strict --json --output semgrep-report.json --error --verbose || EXIT_CODE=$?
           echo "Semgrep finished with exit code $EXIT_CODE"
           exit $EXIT_CODE
 
