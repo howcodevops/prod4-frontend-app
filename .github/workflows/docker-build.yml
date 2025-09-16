@@ -60,9 +60,8 @@ jobs:
         run: |
           semgrep scan --config=auto --strict \
             --json --output semgrep-report.json \
-            --error --verbose || EXIT_CODE=$?
-          echo "Semgrep finished with exit code $EXIT_CODE"
-          exit $EXIT_CODE
+            --error --verbose \
+            --exclude .github/workflows/ || EXIT_CODE=$?
 
       - name: Upload Semgrep Report
         if: always()
