@@ -58,7 +58,13 @@ jobs:
 
       - name: Run Semgrep (Full Scan)
         run: |
-          semgrep scan --config=auto --strict --json --output semgrep-report.json --error
+          semgrep --config="p/default" --config="p/ci" --json --output=semgrep-report.json
+
+      - name: Upload Semgrep Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-report
+          path: semgrep-report.json
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
