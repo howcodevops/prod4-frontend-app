@@ -1,5 +1,5 @@
 # ----------- 1. Builder Stage -----------
-FROM node:18-alpine3.20 AS builder
+FROM node:18-alpine3.20.6 AS builder
 
 # RUN npm install -g npm@latest
 
@@ -15,7 +15,7 @@ COPY . .
 RUN npm run build
 
 # ----------- 2. Runner Stage -----------
-FROM node:18-alpine3.20 AS runner
+FROM node:18-alpine3.20.6 AS runner
 
 # RUN npm install -g npm@latest
 
