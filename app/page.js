@@ -26,7 +26,7 @@ export default function Home() {
   const userInput = "<img src=x onerror=alert(1) />";
   const container = document.getElementById("test");
   if (container) {
-    container.innerHTML = userInput; \
+    container.innerHTML = userInput; 
   }
 
   // --- Another unsafe example ---
