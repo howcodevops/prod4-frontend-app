@@ -22,20 +22,6 @@ export default function Home() {
       });
   }, []);
 
-  // --- Unsafe code for Semgrep test ---
-  const userInput = "<img src=x onerror=alert(1) />";
-  const container = document.getElementById("test");
-  if (container) {
-    container.innerHTML = userInput; 
-  }
-
-  // --- Another unsafe example ---
-  const dynamicCode = "console.log('This is unsafe eval')";
-  eval(dynamicCode);
-
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
-
   return (
     <div>
       <h1>MongoDB Items New Reraly version : 1.25 + gitops CI </h1>
