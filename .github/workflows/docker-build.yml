@@ -58,7 +58,7 @@ jobs:
 
       - name: Run Semgrep (Full Scan)
         run: |
-          semgrep --config=auto --strict --json --output semgrep-report.json --exit-code 1
+          semgrep scan --config=auto --strict --json --output semgrep-report.json --error
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
