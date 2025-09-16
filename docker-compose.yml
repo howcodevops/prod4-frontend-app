@@ -9,3 +9,5 @@ services:
     env_file:
       - .env.local
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
