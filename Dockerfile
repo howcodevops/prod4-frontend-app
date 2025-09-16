@@ -24,5 +24,10 @@ RUN npm ci --omit=dev
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 
+# ----------- Add non-root user -----------
+RUN addgroup --system nodegroup && adduser --system --ingroup nodegroup nodeuser
+RUN chown -R nodeuser:nodegroup /app
+USER nodeuser
+
 EXPOSE 3000
 CMD ["npm", "start"]
