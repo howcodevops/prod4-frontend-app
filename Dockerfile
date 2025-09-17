@@ -1,7 +1,11 @@
 # ----------- 1. Builder Stage -----------
 FROM node:20-alpine AS builder
 
-# RUN npm install -g npm@latest
+# override npm / cross-spawn
+RUN npm install -g npm@latest \
+  && npm uninstall -g cross-spawn || true \
+  && npm cache clean --force \
+  && npm install -g cross-spawn@7.0.5
 
 WORKDIR /app
 
