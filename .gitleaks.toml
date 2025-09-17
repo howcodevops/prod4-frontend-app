@@ -12,11 +12,8 @@ paths = [
 
 # ---------- Regex allowlist ----------
 regexes = [
-  "18\\.[0-9]+\\.[0-9]+-alpine"  # ignore node alpine version tags like 18.19.3-alpine
-]
-
-regexes = [
-  "process\\.env\\..*"     # ignore references to process.env.*
+  "18\\.[0-9]+\\.[0-9]+-alpine",  # ignore node alpine version tags like 18.19.3-alpine
+  "process\\.env\\..*"            # ignore references to process.env.*
 ]
 
 # ---------- Dockerfile ENV secrets ----------
