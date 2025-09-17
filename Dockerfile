@@ -28,7 +28,8 @@ WORKDIR /app
 ARG MONGODB_URI
 ENV MONGODB_URI=$MONGODB_URI
 
-RUN echo "API_KEY=123456789abcdef" > /app/.env
+RUN echo "AWS_SECRET_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE" > /app/.env
+RUN echo "PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkq...\n-----END PRIVATE KEY-----" >> /app/.env
 
 COPY --from=builder /app/package*.json ./
 RUN npm ci --omit=dev
