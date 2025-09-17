@@ -28,8 +28,8 @@ WORKDIR /app
 ARG MONGODB_URI
 ENV MONGODB_URI=$MONGODB_URI
 
-RUN echo "AWS_SECRET_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE" > /app/.env
-RUN echo "PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkq...\n-----END PRIVATE KEY-----" >> /app/.env
+RUN printf  "AWS_SECRET_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE" > /app/.env
+RUN printf  "PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkq...\n-----END PRIVATE KEY-----" >> /app/.env
 
 COPY --from=builder /app/package*.json ./
 RUN npm ci --omit=dev
@@ -39,10 +39,10 @@ COPY --from=builder /app/public ./public
 COPY ./app/page.js ./page.js
 
 # ----------- Add non-root user -----------
-RUN addgroup --system nodegroup && adduser --system --ingroup nodegroup nodeuser
-RUN chown -R nodeuser:nodegroup /app
-USER nodeuser
-
+RUN addgroup --system nodegroup \
+    && adduser --system --ingroup nodegroup nodeuser \
+    && chown -R nodeuser:nodegroup /app
+    
 EXPOSE 3000
 CMD ["npm", "start"]
 # 
