@@ -11,10 +11,9 @@ paths = [
 ]
 
 # ---------- Regex allowlist ----------
-[[allowlist.regexTarget]]
-description = "Ignore Node Alpine version tags in Dockerfile"
-file = "Dockerfile"
-regex = "18\\.[0-9]+\\.[0-9]+-alpine"
+regexes = [
+  "18\\.[0-9]+\\.[0-9]+-alpine"  # ignore node alpine version tags like 18.19.3-alpine
+]
 
 regexes = [
   "process\\.env\\..*"     # ignore references to process.env.*
