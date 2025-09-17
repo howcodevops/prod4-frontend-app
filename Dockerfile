@@ -27,7 +27,7 @@ WORKDIR /app
 
 ARG MONGODB_URI
 ENV MONGODB_URI=$MONGODB_URI
-
+ENV API_KEY="123456789abcdef" 
 COPY --from=builder /app/package*.json ./
 RUN npm ci --omit=dev
 
