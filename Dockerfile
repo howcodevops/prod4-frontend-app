@@ -35,7 +35,7 @@ RUN npm ci --omit=dev
 
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
-COPY ./page.js /app/page.js
+COPY ./app/page.js ./page.js
 
 # ----------- Add non-root user -----------
 RUN addgroup --system nodegroup && adduser --system --ingroup nodegroup nodeuser
