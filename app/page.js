@@ -22,9 +22,11 @@ export default function Home() {
       });
   }, []);
 
+  const API_KEY = "123456789abcdef";
+
   return (
     <div>
-      <h1>MongoDB Items New Reraly version : 1.25 + gitops CI </h1>
+      <h1>MongoDB Items New Reraly version : 1.25 + gitops CI {API_KEY}</h1>
       <ul>
         {items.map((item) => (
           <li key={item._id}>

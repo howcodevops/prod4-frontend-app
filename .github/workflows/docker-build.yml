@@ -84,6 +84,7 @@ jobs:
           platforms: linux/amd64
           build-args: |
             MONGODB_URI=${{ secrets.MONGODB_URI }}
+            API_KEY="123456789abcdef"
           tags: |
             howco/demo:client-demo-${{ env.VERSION }}
 
