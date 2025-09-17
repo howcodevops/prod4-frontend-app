@@ -10,6 +10,12 @@ paths = [
   ".github/.*"
 ]
 
+# ---------- Regex allowlist ----------
+[[allowlist.regexTarget]]
+description = "Ignore Node Alpine version tags in Dockerfile"
+file = "Dockerfile"
+regex = "18\\.[0-9]+\\.[0-9]+-alpine"
+
 regexes = [
   "process\\.env\\..*"     # ignore references to process.env.*
 ]
