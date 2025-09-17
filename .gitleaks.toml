@@ -13,7 +13,7 @@ paths = [
 # ---------- Regex allowlist ----------
 regexes = [
   "18\\.[0-9]+\\.[0-9]+-alpine",  # ignore node alpine version tags like 18.19.3-alpine
-  "process\\.env\\..*"            # ignore references to process.env.*
+  "process\\.env\\..*",            # ignore references to process.env.*
   "^[0-9]+\\.[0-9]+\\.[0-9]+$",  # ignore plain semver like 7.0.5
 ]
 
