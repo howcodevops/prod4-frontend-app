@@ -12,8 +12,6 @@ WORKDIR /app
 ARG MONGODB_URI
 ENV MONGODB_URI=$MONGODB_URI
 
-ENV API_KEY="123456789abcdef" 
-
 COPY package*.json ./
 RUN npm ci
 
@@ -30,14 +28,14 @@ WORKDIR /app
 ARG MONGODB_URI
 ENV MONGODB_URI=$MONGODB_URI
 
-ARG API_KEY
-ENV API_KEY=$API_KEY
+RUN echo "API_KEY=123456789abcdef" > /app/.env
 
 COPY --from=builder /app/package*.json ./
 RUN npm ci --omit=dev
 
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
+COPY ./page.js /app/page.js
 
 # ----------- Add non-root user -----------
 RUN addgroup --system nodegroup && adduser --system --ingroup nodegroup nodeuser
