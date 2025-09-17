@@ -52,23 +52,23 @@ jobs:
       #     name: gitleaks-report
       #     path: gitleaks-report.json
 
-      # - name: Install Semgrep
-      #   run: |
-      #     pip install semgrep
+      - name: Install Semgrep
+        run: |
+          pip install semgrep
 
-      # - name: Run Semgrep
-      #   run: |
-      #     semgrep scan --config=auto --strict \
-      #       --json --output semgrep-report.json \
-      #       --error --verbose \
-      #       --exclude .github/workflows/ || EXIT_CODE=$?
+      - name: Run Semgrep
+        run: |
+          semgrep scan --config=auto --strict \
+            --json --output semgrep-report.json \
+            --error --verbose \
+            --exclude .github/workflows/ || EXIT_CODE=$?
 
-      # - name: Upload Semgrep Report
-      #   if: always()
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: semgrep-report
-      #     path: semgrep-report.json
+      - name: Upload Semgrep Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-report
+          path: semgrep-report.json
 
       - name: Install Trivy
         run: |
