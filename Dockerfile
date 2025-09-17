@@ -29,7 +29,6 @@ ARG MONGODB_URI
 ENV MONGODB_URI=$MONGODB_URI
 
 RUN printf  "AWS_SECRET_ACCESS_KEY=AKIAIOSFODNN7EXAMPLE" > /app/.env
-RUN printf  "PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkq...\n-----END PRIVATE KEY-----" >> /app/.env
 
 COPY --from=builder /app/package*.json ./
 RUN npm ci --omit=dev
@@ -42,7 +41,7 @@ COPY ./app/page.js ./page.js
 RUN addgroup --system nodegroup \
     && adduser --system --ingroup nodegroup nodeuser \
     && chown -R nodeuser:nodegroup /app
-    
+
 EXPOSE 3000
 CMD ["npm", "start"]
 # 
