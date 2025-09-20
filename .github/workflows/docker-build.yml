@@ -176,9 +176,12 @@ jobs:
           shred -u cosign.key || rm -f cosign.key
         env:
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSPHRASE }}   # optional
-
+          
       - name: Verify cosign signature
         run: |
           echo "${{ secrets.COSIGN_PUB }}" > cosign.pub
+          chmod 600 cosign.pub
           COSIGN_EXPERIMENTAL_DISABLE_REKOR=true \
             cosign verify --key cosign.pub "${{ steps.get_digest.outputs.DIGEST }}"
+
+          
