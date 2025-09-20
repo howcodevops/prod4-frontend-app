@@ -42,3 +42,8 @@ next-env.d.ts
 node_modules
 npm-debug.log
 .env.local
+
+cosign.key
+cosign.key.base64
+cosign.pub
+get-pip.py

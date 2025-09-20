@@ -44,7 +44,7 @@ jobs:
 
       - name: Run Gitleaks
         run: curl -sSfL https://github.com/zricethezav/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz -C /tmp && /tmp/gitleaks detect --config=.gitleaks.toml --source=. --no-git --redact=0 --exit-code=1 --report-format=json --report-path=gitleaks-report.json
-      
+
       - name: Upload Gitleaks Report
         if: always()   # ensures report uploads even if leaks are found
         uses: actions/upload-artifact@v4
@@ -80,7 +80,7 @@ jobs:
         with:
           context: .
           push: false
-          load: true 
+          load: true
           platforms: linux/amd64
           build-args: |
             MONGODB_URI=${{ secrets.MONGODB_URI }}
