@@ -98,3 +98,50 @@ jobs:
         with:
           name: trivy-report
           path: trivy-report.json
+
+      - name: Push image to registry
+        run: |
+          IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
+          docker push $IMAGE_TAG
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Get pushed image digest
+        id: get_digest
+        run: |
+          IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
+          sleep 2
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE_TAG || true)
+          if [ -z "$DIGEST" ]; then
+            echo "Failed to get RepoDigest from local image; trying remote manifest inspect..."
+            DIGEST=$(docker manifest inspect $IMAGE_TAG --verbose | jq -r '.Descriptor.digest' 2>/dev/null || true)
+          fi
+          if [ -z "$DIGEST" ]; then
+            echo "Unable to determine digest for $IMAGE_TAG" >&2
+            exit 1
+          fi
+          echo "DIGEST=$DIGEST" >> $GITHUB_OUTPUT
+
+      - name: Sign image with cosign (private-key secret)
+        run: |
+          set -euo pipefail
+          echo "${{ secrets.COSIGN_PRIVATE_KEY }}" | base64 --decode > cosign.key
+          chmod 600 cosign.key
+          if [ -n "${{ secrets.COSIGN_PASSPHRASE }}" ]; then
+            export COSIGN_PASSWORD="${{ secrets.COSIGN_PASSPHRASE }}"
+          fi
+
+          DIGEST=${{ steps.get_digest.outputs.DIGEST }}
+
+          cosign sign --key cosign.key --yes --tlog-upload=false "$DIGEST"
+
+          # Remove private key securely:
+          shred -u cosign.key || rm -f cosign.key
+        env:
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSPHRASE }}   # optional    
+
+      - name: Verify cosign signature
+        run: |
+          echo "${{ secrets.COSIGN_PUB }}" > cosign.pub
+          cosign verify --key cosign.pub --tlog-upload=false "${{ steps.get_digest.outputs.DIGEST }}"    
