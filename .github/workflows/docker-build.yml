@@ -27,11 +27,38 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Calculate image version
-        id: vars
+      # - name: Calculate image version
+      #   id: vars
+      #   run: |
+      #     VERSION="1.$(git rev-list --count HEAD)"   # ✅ Use HEAD instead of origin/main
+      #     echo "VERSION=$VERSION" >> $GITHUB_ENV
+
+      - name: Get last Docker Hub tag
+        id: get_last_tag
         run: |
-          VERSION="1.$(git rev-list --count HEAD)"   # ✅ Use HEAD instead of origin/main
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
+          REPO=howco/demo
+          PREFIX=client-demo-
+          
+          # Fetch tags from Docker Hub and filter ones that start with client-demo-
+          LAST_TAG=$(curl -s "https://registry.hub.docker.com/v2/repositories/${REPO}/tags?page_size=100" \
+            | jq -r '.results[].name' \
+            | grep "^${PREFIX}" \
+            | sort -V \
+            | tail -n1)
+          
+          echo "LAST_TAG=$LAST_TAG" >> $GITHUB_ENV
+
+      - name: Calculate next image version
+        id: calc_version
+        run: |
+          PREFIX="client-demo-"
+          LAST_NUMBER=${LAST_TAG#"$PREFIX"}          # remove prefix, e.g., "1.25"
+          MAJOR=${LAST_NUMBER%.*}                    # "1"
+          MINOR=${LAST_NUMBER#*.}                    # "25"
+          NEXT_MINOR=$((MINOR + 1))                  # 26
+          NEXT_TAG="${PREFIX}${MAJOR}.${NEXT_MINOR}" # client-demo-1.26
+          echo "VERSION=$NEXT_TAG" >> $GITHUB_ENV
+          echo "Next tag: $NEXT_TAG"    
 
       - name: Install Hadolint
         run: |
@@ -141,7 +168,7 @@ jobs:
 
           DIGEST=${{ steps.get_digest.outputs.DIGEST }}
 
-          cosign sign --key cosign.key --yes --tlog-upload=false "$DIGEST"
+          cosign sign --key cosign.key --yes --no-upload "$DIGEST"
 
           # Remove private key securely:
           shred -u cosign.key || rm -f cosign.key
