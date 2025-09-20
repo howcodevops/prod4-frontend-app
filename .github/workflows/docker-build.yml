@@ -50,15 +50,17 @@ jobs:
 
       - name: Calculate next image version
         id: calc_version
+        env:
+          LAST_TAG: ${{ env.LAST_TAG }}
         run: |
           PREFIX="client-demo-"
-          LAST_NUMBER=${LAST_TAG#"$PREFIX"}          # remove prefix, e.g., "1.25"
-          MAJOR=${LAST_NUMBER%.*}                    # "1"
-          MINOR=${LAST_NUMBER#*.}                    # "25"
-          NEXT_MINOR=$((MINOR + 1))                  # 26
-          NEXT_TAG="${PREFIX}${MAJOR}.${NEXT_MINOR}" # client-demo-1.26
+          LAST_NUMBER=${LAST_TAG#"$PREFIX"}       # remove prefix
+          MAJOR=${LAST_NUMBER%.*}                 # "1"
+          MINOR=${LAST_NUMBER#*.}                 # "25"
+          NEXT_MINOR=$((MINOR + 1))               # 26
+          NEXT_TAG="${PREFIX}${MAJOR}.${NEXT_MINOR}" 
           echo "VERSION=$NEXT_TAG" >> $GITHUB_ENV
-          echo "Next tag: $NEXT_TAG"    
+          echo "Next tag: $NEXT_TAG"
 
       - name: Install Hadolint
         run: |
