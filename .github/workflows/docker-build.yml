@@ -168,12 +168,14 @@ jobs:
 
           DIGEST=${{ steps.get_digest.outputs.DIGEST }}
 
-          cosign sign --key cosign.key --yes --no-upload "$DIGEST"
+          # Disable Rekor / transparency log upload
+          COSIGN_EXPERIMENTAL_DISABLE_REKOR=true \
+            cosign sign --key cosign.key --yes "$DIGEST"
 
-          # Remove private key securely:
+          # Remove private key securely
           shred -u cosign.key || rm -f cosign.key
         env:
-          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSPHRASE }}   # optional    
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSPHRASE }}   # optional
 
       - name: Verify cosign signature
         run: |
