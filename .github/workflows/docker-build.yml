@@ -180,7 +180,6 @@ jobs:
       - name: Verify cosign signature
         run: |
           echo "${{ secrets.COSIGN_PUBLIC_KEY }}" > cosign.pub
-          chmod 600 cosign.pub
           COSIGN_EXPERIMENTAL_DISABLE_REKOR=true \
             cosign verify --key cosign.pub "${{ steps.get_digest.outputs.DIGEST }}"
 
