@@ -9,12 +9,11 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-ARG MONGODB_URI
-ENV MONGODB_URI=$MONGODB_URI
-
+# Install dependencies
 COPY package*.json ./
 RUN npm ci
 
+# Copy app code and build
 COPY . .
 RUN npm run build
 
@@ -25,12 +24,11 @@ FROM node:22-alpine AS runner
 
 WORKDIR /app
 
-ARG MONGODB_URI
-ENV MONGODB_URI=$MONGODB_URI
-
+# Install only production deps
 COPY --from=builder /app/package*.json ./
 RUN npm ci --omit=dev
 
+# Copy build output
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 
@@ -39,6 +37,7 @@ RUN addgroup --system nodegroup \
     && adduser --system --ingroup nodegroup nodeuser \
     && chown -R nodeuser:nodegroup /app
 
+USER nodeuser
+
 EXPOSE 3000
 CMD ["npm", "start"]
-#
