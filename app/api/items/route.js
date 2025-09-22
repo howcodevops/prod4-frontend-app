@@ -1,8 +1,8 @@
-import clientPromise from "../../../lib/mongodb";
+import getClientPromise from "../../../lib/mongodb";
 
 export async function GET() {
   try {
-    const client = await clientPromise;
+    const client = await getClientPromise();
     const db = client.db("demo");
     const collection = db.collection("items");
     const data = await collection.find({}).toArray();
