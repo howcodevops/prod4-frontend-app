@@ -147,21 +147,21 @@ jobs:
           echo "DIGEST=$DIGEST"
           echo "DIGEST=$DIGEST" >> $GITHUB_OUTPUT
 
-      # - name: Get pushed image digest
-      #   id: get_digest
-      #   run: |
-      #     IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
-      #     sleep 2
-      #     DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE_TAG || true)
-      #     if [ -z "$DIGEST" ]; then
-      #       echo "Failed to get RepoDigest from local image; trying remote manifest inspect..."
-      #       DIGEST=$(docker manifest inspect $IMAGE_TAG --verbose | jq -r '.Descriptor.digest' 2>/dev/null || true)
-      #     fi
-      #     if [ -z "$DIGEST" ]; then
-      #       echo "Unable to determine digest for $IMAGE_TAG" >&2
-      #       exit 1
-      #     fi
-      #     echo "DIGEST=$DIGEST" >> $GITHUB_OUTPUT
+      - name: Get pushed image digest
+        id: get_digest
+        run: |
+          IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
+          sleep 2
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE_TAG || true)
+          if [ -z "$DIGEST" ]; then
+            echo "Failed to get RepoDigest from local image; trying remote manifest inspect..."
+            DIGEST=$(docker manifest inspect $IMAGE_TAG --verbose | jq -r '.Descriptor.digest' 2>/dev/null || true)
+          fi
+          if [ -z "$DIGEST" ]; then
+            echo "Unable to determine digest for $IMAGE_TAG" >&2
+            exit 1
+          fi
+          echo "DIGEST=$DIGEST" >> $GITHUB_OUTPUT
           
       - name: Install Cosign
         run: |
