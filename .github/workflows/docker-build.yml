@@ -27,48 +27,48 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Calculate image version
-        id: vars
+      # - name: Calculate image version
+      #   id: vars
+      #   run: |
+      #     VERSION="1.$(git rev-list --count HEAD)"   # ✅ Use HEAD instead of origin/main
+      #     echo "VERSION=$VERSION" >> $GITHUB_ENV
+
+      - name: Get last Docker Hub tag
+        id: get_last_tag
         run: |
-          VERSION="1.$(git rev-list --count HEAD)"   # ✅ Use HEAD instead of origin/main
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
-
-      # - name: Get last Docker Hub tag
-      #   id: get_last_tag
-      #   run: |
-      #     REPO=howco/demo
-      #     PREFIX=client-demo-
+          REPO=howco/demo
+          PREFIX=client-demo-
           
-      #     # Fetch tags from Docker Hub and filter ones that start with client-demo-
-      #     LAST_TAG=$(curl -s "https://registry.hub.docker.com/v2/repositories/${REPO}/tags?page_size=100" \
-      #       | jq -r '.results[].name' \
-      #       | grep "^${PREFIX}" \
-      #       | sort -V \
-      #       | tail -n1)
+          # Fetch tags from Docker Hub and filter ones that start with client-demo-
+          LAST_TAG=$(curl -s "https://registry.hub.docker.com/v2/repositories/${REPO}/tags?page_size=100" \
+            | jq -r '.results[].name' \
+            | grep "^${PREFIX}" \
+            | sort -V \
+            | tail -n1)
           
-      #     echo "LAST_TAG=$LAST_TAG" >> $GITHUB_ENV
+          echo "LAST_TAG=$LAST_TAG" >> $GITHUB_ENV
 
-      # - name: Calculate next image version
-      #   id: calc_version
-      #   run: |
-      #     PREFIX="client-demo-"
-      #     echo "LAST_TAG=$LAST_TAG"   # just to debug
-      #     LAST_NUMBER=${LAST_TAG#"$PREFIX"}  # remove prefix
-      #     MAJOR=${LAST_NUMBER%.*}            # major
-      #     MINOR=${LAST_NUMBER#*.}            # minor
-      #     NEXT_MINOR=$((MINOR + 1))
-      #     NEXT_TAG="${PREFIX}${MAJOR}.${NEXT_MINOR}"
-      #     echo "VERSION=$NEXT_TAG" >> $GITHUB_ENV
-      #     echo "Next tag: $NEXT_TAG"
+      - name: Calculate next image version
+        id: calc_version
+        run: |
+          PREFIX="client-demo-"
+          echo "LAST_TAG=$LAST_TAG"   # just to debug
+          LAST_NUMBER=${LAST_TAG#"$PREFIX"}  # remove prefix
+          MAJOR=${LAST_NUMBER%.*}            # major
+          MINOR=${LAST_NUMBER#*.}            # minor
+          NEXT_MINOR=$((MINOR + 1))
+          NEXT_TAG="${PREFIX}${MAJOR}.${NEXT_MINOR}"
+          echo "VERSION=$NEXT_TAG" >> $GITHUB_ENV
+          echo "Next tag: $NEXT_TAG"
 
-      # - name: Debug last tag
-      #   run: |
-      #     echo "LAST_TAG=$LAST_TAG"
+      - name: Debug last tag
+        run: |
+          echo "LAST_TAG=$LAST_TAG"
 
-      # - name: Install Hadolint
-      #   run: |
-      #     curl -sSfL https://github.com/hadolint/hadolint/releases/latest/download/hadolint-Linux-x86_64 -o /usr/local/bin/hadolint
-      #     chmod +x /usr/local/bin/hadolint
+      - name: Install Hadolint
+        run: |
+          curl -sSfL https://github.com/hadolint/hadolint/releases/latest/download/hadolint-Linux-x86_64 -o /usr/local/bin/hadolint
+          chmod +x /usr/local/bin/hadolint
 
       - name: Lint Dockerfile
         run: |
@@ -139,13 +139,13 @@ jobs:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Get pushed image digest
-        id: get_digest
-        run: |
-          IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
-          DIGEST=$(docker buildx imagetools inspect $IMAGE_TAG --raw | jq -r '.manifests[0].digest')
-          echo "DIGEST=$DIGEST"
-          echo "DIGEST=$DIGEST" >> $GITHUB_OUTPUT
+      # - name: Get pushed image digest
+      #   id: get_digest
+      #   run: |
+      #     IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
+      #     DIGEST=$(docker buildx imagetools inspect $IMAGE_TAG --raw | jq -r '.manifests[0].digest')
+      #     echo "DIGEST=$DIGEST"
+      #     echo "DIGEST=$DIGEST" >> $GITHUB_OUTPUT
 
       - name: Get pushed image digest
         id: get_digest
