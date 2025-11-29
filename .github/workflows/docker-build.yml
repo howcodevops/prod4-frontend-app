@@ -117,11 +117,11 @@ jobs:
           build-args: |
             MONGODB_URI=${{ secrets.MONGODB_URI }}
           tags: |
-            howco/demo:client-demo-${{ env.VERSION }}
+            howco/demo:client-demo-33
 
       - name: Scan Docker image with Trivy
         run: |
-          IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
+          IMAGE_TAG=howco/demo:client-demo-33
           trivy image --exit-code 1 --severity HIGH,CRITICAL --format json --output trivy-report.json $IMAGE_TAG
 
       - name: Upload Trivy Report
@@ -133,7 +133,7 @@ jobs:
 
       - name: Push image to registry
         run: |
-          IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
+          IMAGE_TAG=howco/demo:client-demo-33
           docker push $IMAGE_TAG
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
