@@ -6,7 +6,7 @@ export async function GET() {
     const db = client.db("demo");
     const collection = db.collection("items");
     const data = await collection.find({}).toArray();
-
+    // console.log('this is client', client)  
     return new Response(JSON.stringify(data), {
       status: 200,
       headers: { "Content-Type": "application/json" },
