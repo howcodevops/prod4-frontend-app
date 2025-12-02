@@ -1,0 +1,199 @@
+name: Build & Push Docker Image
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0   # ✅ Ensure full history for commit count
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # - name: Calculate image version
+      #   id: vars
+      #   run: |
+      #     VERSION="1.$(git rev-list --count HEAD)"   # ✅ Use HEAD instead of origin/main
+      #     echo "VERSION=$VERSION" >> $GITHUB_ENV
+
+      - name: Get last Docker Hub tag
+        id: get_last_tag
+        run: |
+          REPO=howco/demo
+          PREFIX=client-demo-
+          
+          # Fetch tags from Docker Hub and filter ones that start with client-demo-
+          LAST_TAG=$(curl -s "https://registry.hub.docker.com/v2/repositories/${REPO}/tags?page_size=100" \
+            | jq -r '.results[].name' \
+            | grep "^${PREFIX}" \
+            | sort -V \
+            | tail -n1)
+          
+          echo "LAST_TAG=$LAST_TAG" >> $GITHUB_ENV
+
+      - name: Calculate next image version
+        id: calc_version
+        run: |
+          PREFIX="client-demo-"
+          echo "LAST_TAG=$LAST_TAG"   # just to debug
+          LAST_NUMBER=${LAST_TAG#"$PREFIX"}  # remove prefix
+          MAJOR=${LAST_NUMBER%.*}            # major
+          MINOR=${LAST_NUMBER#*.}            # minor
+          NEXT_MINOR=$((MINOR + 1))
+          NEXT_TAG="${PREFIX}${MAJOR}.${NEXT_MINOR}"
+          echo "VERSION=$NEXT_TAG" >> $GITHUB_ENV
+          echo "Next tag: $NEXT_TAG"
+
+      - name: Debug last tag
+        run: |
+          echo "LAST_TAG=$LAST_TAG"
+
+      - name: Install Hadolint
+        run: |
+          curl -sSfL https://github.com/hadolint/hadolint/releases/latest/download/hadolint-Linux-x86_64 -o /usr/local/bin/hadolint
+          chmod +x /usr/local/bin/hadolint
+
+      - name: Lint Dockerfile
+        run: |
+          hadolint Dockerfile
+
+      # - name: Run Gitleaks
+      #   run: curl -sSfL https://github.com/zricethezav/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz -C /tmp && /tmp/gitleaks detect --config=.gitleaks.toml --source=. --no-git --redact=0 --exit-code=1 --report-format=json --report-path=gitleaks-report.json
+
+      # - name: Upload Gitleaks Report
+      #   if: always()   # ensures report uploads even if leaks are found
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: gitleaks-report
+      #     path: gitleaks-report.json
+
+      # - name: Install Semgrep
+      #   run: |
+      #     pip install semgrep
+
+      # - name: Run Semgrep
+      #   run: |
+      #     semgrep scan --config=auto --strict \
+      #       --json --output semgrep-report.json \
+      #       --error --verbose \
+      #       --exclude .github/workflows/ || EXIT_CODE=$?
+
+      # - name: Upload Semgrep Report
+      #   if: always()
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: semgrep-report
+      #     path: semgrep-report.json
+
+      # - name: Install Trivy
+      #   run: |
+      #     curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+      #     trivy --version
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          platforms: linux/amd64
+          build-args: |
+            MONGODB_URI=${{ secrets.MONGODB_URI }}
+          tags: |
+            howco/demo:client-demo-33
+
+      # - name: Scan Docker image with Trivy
+      #   run: |
+      #     IMAGE_TAG=howco/demo:client-demo-33
+      #     trivy image --exit-code 1 --severity HIGH,CRITICAL --format json --output trivy-report.json $IMAGE_TAG
+
+      # - name: Upload Trivy Report
+      #   if: always()   # ✅ Upload even if vulnerabilities are found
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: trivy-report
+      #     path: trivy-report.json
+
+      - name: Push image to registry
+        run: |
+          IMAGE_TAG=howco/demo:client-demo-33
+          docker push $IMAGE_TAG
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+
+      # - name: Get pushed image digest
+      #   id: get_digest
+      #   run: |
+      #     IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
+      #     DIGEST=$(docker buildx imagetools inspect $IMAGE_TAG --raw | jq -r '.manifests[0].digest')
+      #     echo "DIGEST=$DIGEST"
+      #     echo "DIGEST=$DIGEST" >> $GITHUB_OUTPUT
+
+      - name: Get pushed image digest
+        id: get_digest
+        run: |
+          IMAGE_TAG=howco/demo:client-demo-${{ env.VERSION }}
+          sleep 2
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE_TAG || true)
+          if [ -z "$DIGEST" ]; then
+            echo "Failed to get RepoDigest from local image; trying remote manifest inspect..."
+            DIGEST=$(docker manifest inspect $IMAGE_TAG --verbose | jq -r '.Descriptor.digest' 2>/dev/null || true)
+          fi
+          if [ -z "$DIGEST" ]; then
+            echo "Unable to determine digest for $IMAGE_TAG" >&2
+            exit 1
+          fi
+          echo "DIGEST=$DIGEST" >> $GITHUB_OUTPUT
+          
+      # - name: Install Cosign
+      #   run: |
+      #     COSIGN_VERSION=v2.4.1
+      #     wget https://github.com/sigstore/cosign/releases/download/${COSIGN_VERSION}/cosign-linux-amd64
+      #     chmod +x cosign-linux-amd64
+      #     sudo mv cosign-linux-amd64 /usr/local/bin/cosign
+
+      # - name: Sign image with cosign (private-key secret)
+      #   run: |
+      #     set -euo pipefail
+      #     echo "${{ secrets.COSIGN_PRIVATE_KEY }}" | base64 --decode > cosign.key
+      #     chmod 600 cosign.key
+      #     if [ -n "${{ secrets.COSIGN_PASSPHRASE }}" ]; then
+      #       export COSIGN_PASSWORD="${{ secrets.COSIGN_PASSPHRASE }}"
+      #     fi
+
+      #     DIGEST=${{ steps.get_digest.outputs.DIGEST }}
+
+      #     # Disable Rekor / transparency log upload
+      #     COSIGN_EXPERIMENTAL_DISABLE_REKOR=true \
+      #       cosign sign --key cosign.key --yes "$DIGEST"
+
+      #     # Remove private key securely
+      #     shred -u cosign.key || rm -f cosign.key
+      #   env:
+      #     COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSPHRASE }}   # optional
+          
+      # - name: Verify cosign signature
+      #   run: |
+      #     echo "${{ secrets.COSIGN_PUBLIC_KEY }}" > cosign.pub
+      #     COSIGN_EXPERIMENTAL_DISABLE_REKOR=true \
+      #       cosign verify --key cosign.pub "${{ steps.get_digest.outputs.DIGEST }}"
+
+          
