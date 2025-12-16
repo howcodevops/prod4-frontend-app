@@ -19,12 +19,9 @@ FROM node:22-alpine AS runner
 
 WORKDIR /app
 
-# Install only production deps
-COPY --from=builder /app/package*.json ./
-RUN npm ci --omit=dev
-
-# Copy build output
-COPY --from=builder /app/.next ./.next
+# Copy standalone runtime (includes prod deps)
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 
 # ----------- Add non-root user -----------
@@ -35,4 +32,4 @@ RUN addgroup --system nodegroup \
 USER nodeuser
 
 EXPOSE 3000
-CMD ["npm", "start"]
+CMD ["node", "server.js"]
